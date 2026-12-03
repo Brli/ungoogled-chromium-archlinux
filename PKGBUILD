@@ -99,6 +99,7 @@ source=(https://commondatastorage.googleapis.com/chromium-browser-official/chrom
         "git+https://chromium.googlesource.com/external/github.com/google/crubit.git#commit=$_crubit_rev"
         $pkgname-$_uc_ver.tar.gz::https://github.com/$_uc_usr/ungoogled-chromium/archive/$_uc_ver.tar.gz
         https://github.com/foutrelis/chromium-launcher/archive/v$_launcher_ver/chromium-launcher-$_launcher_ver.tar.gz
+        'git+https://github.com/lumexren/vulcanium.git'
         no-omnibox-suggestion-autocomplete.patch
         chromium-138-nodejs-version-check.patch
         chromium-145-fix-SYS_SECCOMP.patch
@@ -122,6 +123,7 @@ sha256sums=('660ab903396da3b8fbcbf3a19cc14843ba50925aeb4a2ec9d7d0885cfa94d6a6'
             'fa10e66c8078c2e02cf7e1df0810b7c7d77b89592cc27fca7a756cc4a5ba06cb'
             'e69fbb3e10a989a8f30aba9c1f204994843bda9457fe985ef78210b97e2cf51c'
             '213e50f48b67feb4441078d50b0fd431df34323be15be97c55302d3fdac4483a'
+            'SKIP'
             '7b78866f47acd4af2262e7a4da235eb339743d114d9877eddf50ef930fca01cb'
             '11a96ffa21448ec4c63dd5c8d6795a1998d8e5cd5a689d91aea4d2bdd13fb06e'
             '4fc040a0656a0a524dd8ad090cd129fc5b6cb21adcc66be82080165789e8c13e'
@@ -193,6 +195,13 @@ prepare() {
     ./fetch-chromium-release $pkgver
   fi
   cd chromium-$pkgver
+
+  # Include vulcanium patches
+  for dir in video-decode video-encode vulkan wayland; do
+    cp -a "$srcdir/vulcanium/patches/$dir" "$srcdir/$pkgname-$_uc_ver/patches/"
+  done
+  sed '/^branding/d' -i "$srcdir/vulcanium/patches/series"
+  cat "$srcdir/vulcanium/patches/series" >> "$srcdir/$pkgname-$_uc_ver/patches/series"
 
   # Allow building against system libraries in official builds
   sed -i 's/OFFICIAL_BUILD/GOOGLE_CHROME_BUILD/' \
